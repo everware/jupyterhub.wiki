@@ -14,13 +14,80 @@ This user shouldn't have a login shell or password.
 Give the user sudo permissions *only for launching the single-user server*,
 by adding the following to /etc/sudoers (use `visudo` for safe sudoers editing):
 
-    rhea ALL=NOPASSWD: /usr/local/bin/jupyterhub-singleuser
+    rhea ALL=(ALL) NOPASSWD: /usr/local/bin/jupyterhub-singleuser
 
 *The exact path for jupyterhub-singleuser may differ, depending on how it was installed.*
 
-Then, when you start the multi-user server, do it as this new user:
+
+## Test sudo setup:
+
+Test that the new user doesn't need to enter a password to sudo the jupyterhub:
+
+This should show help output for the IPython notebook server:
+
+    $ sudo -u rhea sudo -n -u $USER jupyterhub-singleuser -h
+
+And this should fail:
+
+    $ sudo -u rhea sudo -n -u $USER echo 'fail'
+    sudo: a password is required
+
+
+Should show help output, and not prompt for a password.
+
+## enabling PAM for non-root
+
+[PAM authentication](http://en.wikipedia.org/wiki/Pluggable_authentication_module) is used by JupyterHub. To use PAM, the process may need to be able to read the shadow password database.
+
+### Linux
+
+    $ ls -l /etc/shadow
+    -rw-r-----  1 root shadow   2197 Jul 21 13:41 shadow
+
+If there's already a shadow group, you are set. If its permissions are more like:
+
+    $ ls -l /etc/shadow
+    -rw-------  1 root wheel   2197 Jul 21 13:41 shadow
+
+Then you may want to add a shadow group, and make the shadow file group-readable:
+
+    $ sudo groupadd shadow
+    $ sudo chgrp shadow /etc/shadow
+    $ sudo chmod g+r /etc/shadow
+
+We want our new user to be able to read the shadow passwords, so add it to the shadow group:
+
+    $ sudo usermod -a -G shadow rhea
+
+### FreeBSD
+
+** NOTE: This doesn't work yet **
+
+    $ ls -l /etc/spwd.db /etc/master.passwd
+    -rw-------  1 root  wheel   2516 Aug 22 13:35 /etc/master.passwd
+    -rw-------  1 root  wheel  40960 Aug 22 13:35 /etc/spwd.db
+
+Add a shadow group if there isn't one, and make the shadow file group-readable:
+
+    $ sudo pw group add shadow
+    $ sudo chgrp shadow /etc/spwd.db
+    $ sudo chmod g+r /etc/spwd.db
+    $ sudo chgrp shadow /etc/master.passwd
+    $ sudo chmod g+r /etc/master.passwd
+
+We want our new user to be able to read the shadow passwords, so add it to the shadow group:
+
+    $ sudo pw user mod rhea -G shadow
+
+### Test that PAM works
+
+We can verify that PAM is working, with:
+
+    $ sudo -u rhea python -c "import simplepam, getpass; print(simplepam.authenticate('$USER', getpass.getpass()))"
+    Password: [enter your unix password]
+
+## Finally, start the server as our newly configured user:
 
     sudo -u rhea jupyterhub
 
-
-
+And try logging in.
