@@ -94,6 +94,6 @@ We can verify that PAM is working, with:
 
 ## Finally, start the server as our newly configured user:
 
-    sudo -u rhea jupyterhub
+    sudo -u rhea jupyterhub --LocalProcessSpawner.set_user=sudo
 
 And try logging in.
