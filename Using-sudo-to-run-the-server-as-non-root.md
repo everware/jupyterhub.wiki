@@ -18,6 +18,12 @@ by adding the following to /etc/sudoers (use `visudo` for safe sudoers editing):
 
 *The exact path for jupyterhub-singleuser may differ, depending on how it was installed.*
 
+The Hub also needs to set some environment variables for the single-user process,
+which this restricted sudo setup doesn't allow, so we need to whitelist the JPY_ environment variables
+in `/etc/sudoers` as well:
+
+    Defaults!/usr/local/bin/jupyterhub-singleuser env_keep = JPY_*
+
 
 ## Test sudo setup:
 
