@@ -14,7 +14,20 @@ This user shouldn't have a login shell or password.
 Give the user sudo permissions *only for launching the single-user server*,
 by adding the following to /etc/sudoers (use `visudo` for safe sudoers editing):
 
-    rhea ALL=(ALL) NOPASSWD: /usr/local/bin/jupyterhub-singleuser
+```bash
+# whitelist of users that can spawn single-user servers
+Runas_Alias JUPYTER_USERS = minrk, testjpy
+
+# the command(s) jupyterhub can run on behalf of the above users without needing a password
+Cmnd_Alias JUPYTER_CMD = /usr/local/bin/jupyterhub-singleuser
+
+# single-user servers need some JPY_ environment variables
+Defaults!JUPYTER_CMD env_keep = JPY_*
+
+# actually give user jupyterhub permission to run the above command on behalf
+# of the above users without a password
+rhea ALL=(JUPYTER_USERS) NOPASSWD:JUPYTER_CMD
+```
 
 *The exact path for jupyterhub-singleuser may differ, depending on how it was installed.*
 
@@ -23,7 +36,6 @@ which this restricted sudo setup doesn't allow, so we need to whitelist the JPY_
 in `/etc/sudoers` as well:
 
     Defaults!/usr/local/bin/jupyterhub-singleuser env_keep = JPY_*
-
 
 ## Test sudo setup:
 
