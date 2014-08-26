@@ -77,6 +77,10 @@ We want our new user to be able to read the shadow passwords, so add it to the s
 
     $ sudo usermod -a -G shadow rhea
 
+If you want jupyterhub to serve pages on a restrict port (such as port 80 for http), then you will need to give node permission:
+
+    sudo setcap 'cap_net_bind_service=+ep' /usr/bin/node
+
 ### FreeBSD
 
 ** NOTE: This doesn't work yet **
