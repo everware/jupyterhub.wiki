@@ -1,3 +1,5 @@
+**Note:this is incomplete. Running the server as non-root doesn't fully work yet**
+
 Since Jupyter Hub needs to spawn processes as other users (that's kinda the point of it),
 the simplest way to run it is as root.
 But this isn't especially safe, because you have a process running on the web as root.
