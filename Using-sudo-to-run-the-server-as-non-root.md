@@ -88,7 +88,7 @@ However, you may want to further understand the consequences of this. See: https
 You may also be interested in limiting the amount of CPU any process can use on your server. `cpulimit` is a useful tool that is available for many Linux distributions' packaging system. This can be used to keep any user's process from using too much CPU cycles. You can configure it accoring to [these instructions](http://ubuntuforums.org/showthread.php?t=992706).
 ### FreeBSD
 
-** NOTE: This doesn't work yet **
+**NOTE: This doesn't work yet**
 
     $ ls -l /etc/spwd.db /etc/master.passwd
     -rw-------  1 root  wheel   2516 Aug 22 13:35 /etc/master.passwd
