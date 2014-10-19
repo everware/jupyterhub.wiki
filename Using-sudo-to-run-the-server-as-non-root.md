@@ -113,7 +113,7 @@ We can verify that PAM is working, with:
     $ sudo -u rhea python -c "import simplepam, getpass; print(simplepam.authenticate('$USER', getpass.getpass()))"
     Password: [enter your unix password]
 
-## Make a directory for jupyterhub to run in
+## Make a directory for jupyterhub
 
 JupyterHub stores its state in a database, so it needs write access to a directory.
 The simplest way to deal with this is to make a directory owned by your Hub user,
@@ -122,7 +122,7 @@ and use that as the CWD when launching the server.
     $ sudo mkdir /etc/jupyterhub
     $ sudo chown rhea /etc/jupyterhub
 
-## Finally, start the server as our newly configured user:
+## Finally, start the server as our newly configured user
 
     $ cd /etc/jupyterhub
     $ sudo -u rhea jupyterhub --LocalProcessSpawner.set_user=sudo
