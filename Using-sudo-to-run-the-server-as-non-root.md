@@ -1,5 +1,3 @@
-**Note:this is incomplete. Running the server as non-root doesn't fully work yet**
-
 Since Jupyter Hub needs to spawn processes as other users (that's kinda the point of it),
 the simplest way to run it is as root.
 But this isn't especially safe, because you have a process running on the web as root.
@@ -29,6 +27,8 @@ Defaults!JUPYTER_CMD env_keep = JPY_*
 # actually give user jupyterhub permission to run the above command on behalf
 # of the above users without a password
 rhea ALL=(JUPYTER_USERS) NOPASSWD:JUPYTER_CMD
+# allow rhea to send signals to her subprocesses (required for polling and process cleanup):
+rhea ALL=(JUPYTER_USERS) NOPASSWD:/bin/kill
 ```
 
 *The exact path for jupyterhub-singleuser may differ, depending on how it was installed.*
@@ -113,8 +113,18 @@ We can verify that PAM is working, with:
     $ sudo -u rhea python -c "import simplepam, getpass; print(simplepam.authenticate('$USER', getpass.getpass()))"
     Password: [enter your unix password]
 
+## Make a directory for jupyterhub to run in
+
+JupyterHub stores its state in a database, so it needs write access to a directory.
+The simplest way to deal with this is to make a directory owned by your Hub user,
+and use that as the CWD when launching the server.
+
+    $ sudo mkdir /etc/jupyterhub
+    $ sudo chown rhea /etc/jupyterhub
+
 ## Finally, start the server as our newly configured user:
 
-    sudo -u rhea jupyterhub --LocalProcessSpawner.set_user=sudo
+    $ cd /etc/jupyterhub
+    $ sudo -u rhea jupyterhub --LocalProcessSpawner.set_user=sudo
 
 And try logging in.
