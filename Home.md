@@ -1,1 +1,1 @@
-Docs can go here
+[[How JupyterHub works]]
