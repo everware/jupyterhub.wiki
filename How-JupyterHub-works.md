@@ -17,9 +17,9 @@ Single-user servers sit behind the proxy at `/user/[username]`
 
 When a new browser logs in to JupyterHub, the following events take place:
 
-- Login data is handed to the [Authenticator](#Authentication) instance for validation
+- Login data is handed to the [Authenticator](#authentication) instance for validation
 - The Authenticator returns the username, if login information is valid
-- A single-user server instance is [Spawned](#Spawning) for the logged-in user
+- A single-user server instance is [Spawned](#spawning) for the logged-in user
 - When the server starts, the proxy is notified to forward `/user/[username]/*` to the single-user server
 - Two cookies are set, one for `/hub/` and another for `/user/[username]`,
   containing an encrypted token.
