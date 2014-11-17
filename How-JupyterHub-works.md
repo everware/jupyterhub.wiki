@@ -1,5 +1,7 @@
 # How JupyterHub works
 
+Note, a work in progress SVG diagram is availlable in figs/arch.svg by cloning the wiki locally.
+
 JupyterHub is a multi-user server that manages and proxies multiple instances of the single-user <del>IPython</del> Jupyter notebook server.
 
 There are three basic processes involved:
