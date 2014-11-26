@@ -1,46 +1,54 @@
 Since Jupyter Hub needs to spawn processes as other users (that's kinda the point of it),
-the simplest way to run it is as root.
-But this isn't especially safe, because you have a process running on the web as root.
-Any vulnerability in the JupyterHub process would be pretty catastrophic.
+the simplest way to run it is as root, spawning user servers with [setuid](http://linux.die.net/man/2/setuid).
+But this isn't especially safe, because you have a process running on the public web as root.
+Any vulnerability in the JupyterHub process could be pretty catastrophic.
 
 A more prudent way to run the server while preserving functionality
-is to create a dedicated user with sudo access restricted to the single-user launch script.
-To do this, first create a user:
+is to create a dedicated user with sudo access restricted to launching and monitoring single-user servers.
+
+To do this, first create a user that will be used to run the Hub:
 
     sudo useradd rhea
 
 This user shouldn't have a login shell or password.
 
-You will need the [sudospawner](https://github.com/jupyter/sudospawner) custom Spawner to do this:
+Next, you will need the [sudospawner](https://github.com/jupyter/sudospawner) custom Spawner to enable monitoring the single-user servers with sudo:
 
 ```bash
 sudo pip install git+https://github.com/jupyter/sudospawner
 ```
 
-Give the user sudo permissions *only for launching the sudospawner script*,
-by adding the following to /etc/sudoers (use `visudo` for safe sudoers editing):
+Give the new user sudo permissions *only for launching the sudospawner script*,
+by adding the following to /etc/sudoers (use `visudo` for safe editing of sudoers):
 
 ```bash
-# whitelist of users that can spawn single-user servers
+# comma-separated whitelist of users that can spawn single-user servers
 Runas_Alias JUPYTER_USERS = zoe, wash
 
-# the command(s) jupyterhub can run on behalf of the above users without needing a password
+# the command(s) the Hub can run on behalf of the above users without needing a password
+# the exact path may differ, depending on how sudospawner was installed
 Cmnd_Alias JUPYTER_CMD = /usr/local/bin/sudospawner
 
 # actually give the Hub user permission to run the above command on behalf
-# of the above users without a password
+# of the above users without prompting for a password
 rhea ALL=(JUPYTER_USERS) NOPASSWD:JUPYTER_CMD
 ```
 
-*The exact path for sudospawner may differ, depending on how it was installed.*
 
 ## Test sudo setup:
 
-Test that the new user doesn't need to enter a password to sudo the jupyterhub:
+Test that the new user doesn't need to enter a password to run the sudospawner command:
 
-This should show some help output about logging options, and not prompt for a password:
+This should prompt for your password to switch to rhea, but *not* prompt for any password for the second switch. It should show some help output about logging options:
 
     $ sudo -u rhea sudo -n -u $USER sudospawner --help
+    Usage: /usr/local/bin/sudospawner [OPTIONS]
+    
+    Options:
+    
+      --help                           show this help information
+    ...
+
 
 And this should fail:
 
@@ -107,7 +115,7 @@ We can verify that PAM is working, with:
     $ sudo -u rhea python -c "import simplepam, getpass; print(simplepam.authenticate('$USER', getpass.getpass()))"
     Password: [enter your unix password]
 
-## Make a directory for jupyterhub
+## Make a Directory for JupyterHub
 
 JupyterHub stores its state in a database, so it needs write access to a directory.
 The simplest way to deal with this is to make a directory owned by your Hub user,
