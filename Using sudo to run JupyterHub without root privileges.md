@@ -1,5 +1,3 @@
-# Using sudo to run JupyterHub without root privileges
-
 Since Jupyter Hub needs to spawn processes as other users (that's kinda the point of it),
 the simplest way to run it is as root, spawning user servers with [setuid](http://linux.die.net/man/2/setuid).
 But this isn't especially safe, because you have a process running on the public web as root.
