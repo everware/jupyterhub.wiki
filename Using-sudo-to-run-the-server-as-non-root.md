@@ -11,49 +11,41 @@ To do this, first create a user:
 
 This user shouldn't have a login shell or password.
 
-Give the user sudo permissions *only for launching the single-user server*,
+You will need the [sudospawner](https://github.com/jupyter/sudospawner) custom Spawner to do this:
+
+```bash
+sudo pip install git+https://github.com/jupyter/sudospawner
+```
+
+Give the user sudo permissions *only for launching the sudospawner script*,
 by adding the following to /etc/sudoers (use `visudo` for safe sudoers editing):
 
 ```bash
 # whitelist of users that can spawn single-user servers
-Runas_Alias JUPYTER_USERS = minrk, testjpy
+Runas_Alias JUPYTER_USERS = zoe, wash
 
 # the command(s) jupyterhub can run on behalf of the above users without needing a password
-Cmnd_Alias JUPYTER_CMD = /usr/local/bin/jupyterhub-singleuser
+Cmnd_Alias JUPYTER_CMD = /usr/local/bin/sudospawner
 
-# single-user servers need some JPY_ environment variables
-Defaults!JUPYTER_CMD env_keep = JPY_*
-
-# actually give user jupyterhub permission to run the above command on behalf
+# actually give the Hub user permission to run the above command on behalf
 # of the above users without a password
 rhea ALL=(JUPYTER_USERS) NOPASSWD:JUPYTER_CMD
-# allow rhea to send signals to her subprocesses (required for polling and process cleanup):
-rhea ALL=(JUPYTER_USERS) NOPASSWD:/bin/kill
 ```
 
-*The exact path for jupyterhub-singleuser may differ, depending on how it was installed.*
-
-The Hub also needs to set some environment variables for the single-user process,
-which this restricted sudo setup doesn't allow, so we need to whitelist the JPY_ environment variables
-in `/etc/sudoers` as well:
-
-    Defaults!/usr/local/bin/jupyterhub-singleuser env_keep = JPY_*
+*The exact path for sudospawner may differ, depending on how it was installed.*
 
 ## Test sudo setup:
 
 Test that the new user doesn't need to enter a password to sudo the jupyterhub:
 
-This should show help output for the IPython notebook server:
+This should show some help output about logging options, and not prompt for a password:
 
-    $ sudo -u rhea sudo -n -u $USER jupyterhub-singleuser -h
+    $ sudo -u rhea sudo -n -u $USER sudospawner --help
 
 And this should fail:
 
     $ sudo -u rhea sudo -n -u $USER echo 'fail'
     sudo: a password is required
-
-
-Should show help output, and not prompt for a password.
 
 ## enabling PAM for non-root
 
@@ -86,6 +78,8 @@ If you want jupyterhub to serve pages on a restrict port (such as port 80 for ht
 However, you may want to further understand the consequences of this. See: https://gist.github.com/gadr/6389682
 
 You may also be interested in limiting the amount of CPU any process can use on your server. `cpulimit` is a useful tool that is available for many Linux distributions' packaging system. This can be used to keep any user's process from using too much CPU cycles. You can configure it accoring to [these instructions](http://ubuntuforums.org/showthread.php?t=992706).
+
+
 ### FreeBSD
 
 **NOTE: This doesn't work yet**
@@ -125,6 +119,6 @@ and use that as the CWD when launching the server.
 ## Finally, start the server as our newly configured user
 
     $ cd /etc/jupyterhub
-    $ sudo -u rhea jupyterhub --LocalProcessSpawner.set_user=sudo
+    $ sudo -u rhea jupyterhub --JupyterHubApp.spawner=sudospawner.SudoSpawner
 
 And try logging in.
