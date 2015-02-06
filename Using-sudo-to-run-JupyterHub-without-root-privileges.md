@@ -127,6 +127,6 @@ and use that as the CWD when launching the server.
 ## Finally, start the server as our newly configured user
 
     $ cd /etc/jupyterhub
-    $ sudo -u rhea jupyterhub --JupyterHub.spawner=sudospawner.SudoSpawner
+    $ sudo -u rhea jupyterhub --JupyterHub.spawner_class=sudospawner.SudoSpawner
 
 And try logging in.
