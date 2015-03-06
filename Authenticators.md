@@ -1,0 +1,1 @@
+  - [MediaWiki OAuth](https://github.com/yuvipanda/mwoauthenticator)
