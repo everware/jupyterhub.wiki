@@ -9,3 +9,5 @@ c.Spawner.debug = True
 # Enable debug-logging of the single-user server
 c.LocalProcessSpawner.debug = True
 ```
+
+All logs will appear in console
