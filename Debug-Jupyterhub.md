@@ -8,4 +8,4 @@ c.Spawner.debug = True
 ...
 # Enable debug-logging of the single-user server
 c.LocalProcessSpawner.debug = True
-```bash
+```
