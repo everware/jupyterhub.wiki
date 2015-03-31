@@ -33,7 +33,7 @@ Cmnd_Alias JUPYTER_CMD = /usr/local/bin/sudospawner
 # of the above users without prompting for a password
 rhea ALL=(JUPYTER_USERS) NOPASSWD:JUPYTER_CMD
 ```
-It might be usefull to modifiy ```secure_path``` to commands in path
+It might be usefull to modifiy ```secure_path``` to add commands in path
 
 ## Test sudo setup:
 
