@@ -19,3 +19,17 @@ RUN pip2 install rootpy==0.8.0 root_numpy==4.3.0
 3. Commit & push `Dockerfile` to your repository
 4. Test that your repository works on the [everware demostand](http://login.miptcloud.com:55009/).
 
+
+# Starting from scratch
+
+If you want to start from scratch or have an existing `Dockerfile` you want to modify take a look at the [`basic-container`](//github.com/everware/basic-container) repository.
+
+The `basic-container/base` directory contains the most basic container that will work. The three requirements are that you need to install `ipython-notebook`, a special single-user entry point to the notebook, and the `singleuser.sh` script.
+
+The notebook used for the web interface runs in `python3`. You can use what ever version you like for your notebook kernels.
+
+The `jupyterhub-singleuser` entry point script takes care of starting the notebook server and registering it with the rest of `everware` when it starts up.
+
+The `singleuser.sh` script takes care of cloning the git repository into the container once it has started and then starts the notebook server.
+
+You should make sure your version of `singleuser.sh` makes use of all the `JPY_*` environment variables. They tell you which repository to clone, and how the notebook server can connect to the rest of `everware` so that users can get connected to the container once it is up and running.
